@@ -1,5 +1,6 @@
 package su.plo.voice.server.connection;
 
+import su.plo.voice.server.canelosos.CanelososVoice;
 import org.jetbrains.annotations.NotNull;
 import su.plo.voice.BaseVoice;
 import su.plo.voice.api.server.PlasmoVoiceServer;
@@ -141,6 +142,7 @@ public final class PlayerChannelHandler implements ServerPacketTcpHandler {
         if (!player.hasVoiceChat()) return;
         if (voiceServer.getMuteManager().getMute(player.getInstance().getUuid()).isPresent()) return;
         if (player.isMicrophoneMuted()) return;
+        if (!CanelososVoice.canSpeak(player)) return; // /vvc off
 
         voiceServer.getEventBus().fire(new PlayerSpeakEndEvent(player, packet));
     }

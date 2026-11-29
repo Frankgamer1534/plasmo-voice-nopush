@@ -20,6 +20,11 @@ enum class Permission(
     ALLOW_FREECAM("pv.allow_freecam", PermissionDefault.TRUE),
 
     PROXIMITY_ACTIVATION("pv.activation.proximity", PermissionDefault.TRUE),
+
+    // Canelosos Voice
+    BROADCAST("pv.broadcast", PermissionDefault.OP),
+    VVC("pv.vvc", PermissionDefault.OP),
+    VVC_BYPASS("pv.vvc.bypass", PermissionDefault.OP),
 }
 
 fun McCommandSource.hasPermission(permission: Permission): Boolean =

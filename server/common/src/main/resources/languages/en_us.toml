@@ -55,3 +55,4 @@ message = "Config reloaded"
 
 [client.pv.activation]
 proximity = "Proximity"
+canelosos_broadcast = "Broadcast"

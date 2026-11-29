@@ -1,5 +1,6 @@
 package su.plo.voice.server.socket;
 
+import su.plo.voice.server.canelosos.CanelososVoice;
 import io.netty.buffer.ByteBuf;
 import io.netty.channel.socket.DatagramChannel;
 import io.netty.channel.socket.DatagramPacket;
@@ -125,6 +126,7 @@ public final class NettyUdpServerConnection implements UdpServerConnection, Serv
     public void handle(@NotNull PlayerAudioPacket packet) {
         if (voiceServer.getMuteManager().getMute(player.getInstance().getUuid()).isPresent()) return;
         if (player.isMicrophoneMuted()) return;
+        if (!CanelososVoice.canSpeak(player)) return; // /vvc off
 
         voiceServer.getEventBus().fire(new PlayerSpeakEvent(player, packet));
     }

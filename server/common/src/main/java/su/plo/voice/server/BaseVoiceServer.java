@@ -36,6 +36,7 @@ import su.plo.voice.proto.data.audio.codec.opus.OpusDecoderInfo;
 import su.plo.voice.proto.data.audio.codec.opus.OpusEncoderInfo;
 import su.plo.voice.proto.data.audio.codec.opus.OpusMode;
 import su.plo.voice.server.audio.capture.ProximityServerActivation;
+import su.plo.voice.server.canelosos.CanelososVoice;
 import su.plo.voice.server.audio.capture.VoiceServerActivationManager;
 import su.plo.voice.server.audio.line.VoiceServerSourceLineManager;
 import su.plo.voice.server.command.Permission;
@@ -64,6 +65,8 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+import static su.plo.voice.server.command.CanelososCommandsKt.voiceBroadcastCommand;
+import static su.plo.voice.server.command.CanelososCommandsKt.voiceChatToggleCommand;
 import static su.plo.voice.server.command.VoiceListCommandKt.voiceListCommand;
 import static su.plo.voice.server.command.VoiceMuteCommandKt.voiceMuteCommand;
 import static su.plo.voice.server.command.VoiceMuteListCommandKt.voiceMuteListCommand;
@@ -93,6 +96,7 @@ public abstract class BaseVoiceServer extends BaseVoice implements PlasmoVoiceSe
     @Getter
     protected ServerActivationManager activationManager;
     protected final ProximityServerActivation proximityActivation = new ProximityServerActivation(this);
+    protected final CanelososVoice canelososVoice = new CanelososVoice(this);
     @Getter
     protected ServerSourceLineManager sourceLineManager;
 
@@ -142,6 +146,7 @@ public abstract class BaseVoiceServer extends BaseVoice implements PlasmoVoiceSe
         eventBus.register(this, udpConnectionManager);
         eventBus.register(this, getMinecraftServer());
         eventBus.register(this, proximityActivation);
+        eventBus.register(this, canelososVoice);
 
         this.playerManager = new VoiceServerPlayerManagerImpl(this, getMinecraftServer());
         playerManager.registerPermission(Permission.ALLOW_FREECAM.getKey());
@@ -303,6 +308,7 @@ public abstract class BaseVoiceServer extends BaseVoice implements PlasmoVoiceSe
 
         // register proximity activation
         proximityActivation.register(config);
+        canelososVoice.register();
 
         if (reload) eventBus.fire(new VoiceServerConfigReloadedEvent(this, config));
         else addons.initializeLoadedAddons();
@@ -445,5 +451,9 @@ public abstract class BaseVoiceServer extends BaseVoice implements PlasmoVoiceSe
                 )
         );
         registry.register(voiceMuteListCommand(this::getMuteManager, this::getMinecraftServer, this::getLanguages));
+
+        // Canelosos Voice
+        registry.register(voiceBroadcastCommand(() -> canelososVoice));
+        registry.register(voiceChatToggleCommand(() -> canelososVoice));
     }
 }
